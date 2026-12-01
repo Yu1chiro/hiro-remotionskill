@@ -448,6 +448,199 @@ export const Ball: React.FC<PP> = ({size, color = "#FFFFFF", accent = "#0F172A",
   );
 };
 
+/* ---------------- DJ & MUSIK ---------------- */
+const SILVER = "#CBD5E1";
+const Disc: React.FC<{x: number; y: number; r: number; f: number; label: string; spin?: number}> = ({x, y, r, f, label, spin = 4}) => {
+  const p = (a: number, rr: number) => `${x + Math.cos(a) * rr} ${y + Math.sin(a) * rr}`;
+  const rr = r * 0.95;
+  return (
+    <g transform={`rotate(${f * spin} ${x} ${y})`}>
+      <Ci x={x} y={y} r={r} fill="#0B1220" stroke="#334155" sw={2} />
+      {[0.86, 0.72, 0.58].map((k) => <Ci key={k} x={x} y={y} r={r * k} stroke="#334155" sw={1.5} />)}
+      <Pth d={`M ${x} ${y} L ${p(0.3, rr)} A ${rr} ${rr} 0 0 1 ${p(0.9, rr)} Z`} fill="#FFFFFF" op={0.1} />
+      <Pth d={`M ${x} ${y} L ${p(0.3 + Math.PI, rr)} A ${rr} ${rr} 0 0 1 ${p(0.9 + Math.PI, rr)} Z`} fill="#FFFFFF" op={0.1} />
+      <Ci x={x} y={y} r={r * 0.32} fill={label} />
+      <Ci x={x + r * 0.16} y={y} r={r * 0.04} fill="#FFFFFF" op={0.8} />
+      <Ci x={x} y={y} r={r * 0.05} fill="#0B1220" />
+    </g>
+  );
+};
+const Jog: React.FC<{x: number; y: number; r: number; f: number; accent: string; dir?: number}> = ({x, y, r, f, accent, dir = 1}) => (
+  <>
+    <Ci x={x} y={y} r={r} fill="#0B1220" stroke={accent} sw={4} />
+    <Ci x={x} y={y} r={r * 0.72} fill="#1F2937" />
+    <g transform={`rotate(${f * 5 * dir} ${x} ${y})`}>
+      <Rc x={x - 2} y={y - r * 0.7} w={4} h={r * 0.3} r={2} fill={accent} />
+      {[1, 2, 3].map((k) => <Ci key={k} x={x} y={y} r={r * (0.2 + k * 0.14)} stroke="#334155" sw={1.5} />)}
+    </g>
+    <Ci x={x} y={y} r={r * 0.2} fill={SILVER} stroke={INK} sw={2} />
+  </>
+);
+const Led: React.FC<{x: number; y: number; n: number; lvl: number}> = ({x, y, n, lvl}) => (
+  <>
+    {Array.from({length: n}).map((_, j) => {
+      const on = j >= n - lvl;
+      const c = j < 1 ? "#EF4444" : j < 2 ? "#FACC15" : "#22C55E";
+      return <Rc key={j} x={x - 5} y={y + j * 8} w={10} h={5} r={1.5} fill={on ? c : "#334155"} />;
+    })}
+  </>
+);
+
+export const Vinyl: React.FC<PP> = ({size, color = "#E11D48", delay}) => {
+  const f = useCurrentFrame();
+  return (
+    <Stage size={size} delay={delay}>
+      <El x={100} y={186} rx={62} ry={6} fill={INK} op={0.15} />
+      <Disc x={100} y={100} r={82} f={f} label={color} />
+    </Stage>
+  );
+};
+export const Turntable: React.FC<PP> = ({size, color = "#E11D48", accent = "#F59E0B", delay}) => {
+  const f = useCurrentFrame();
+  const sway = noise2D("arm", f * 0.02, 0) * 1.5;
+  const pitch = 96 + noise2D("pitch", f * 0.015, 0) * 8;
+  return (
+    <Stage size={size} delay={delay}>
+      <Rc x={10} y={34} w={180} h={136} r={12} fill="#1E293B" stroke={INK} sw={4} />
+      <Ci x={88} y={102} r={56} fill="#0F172A" stroke={SILVER} sw={4} />
+      <Disc x={88} y={102} r={50} f={f} label={color} />
+      <g transform={`rotate(${sway} 162 54)`}>
+        <Pth d="M162 54 L112 98" stroke={SILVER} sw={5} />
+        <Rc x={102} y={94} w={16} h={8} r={2} fill={accent} rot={40} />
+      </g>
+      <Ci x={162} y={54} r={11} fill={SILVER} stroke={INK} sw={3} />
+      <Rc x={170} y={84} w={6} h={46} r={3} fill={INK} />
+      <Rc x={165} y={pitch} w={16} h={9} r={2} fill={SILVER} stroke={INK} sw={2} />
+      <Ci x={166} y={150} r={9} fill={accent} stroke={INK} sw={3} />
+    </Stage>
+  );
+};
+export const Deck: React.FC<PP> = ({size, color = "#0EA5E9", accent = "#F59E0B", delay}) => {
+  const f = useCurrentFrame();
+  return (
+    <Stage size={size} delay={delay}>
+      <Rc x={14} y={30} w={172} h={140} r={14} fill="#1E293B" stroke={INK} sw={4} />
+      <Rc x={28} y={40} w={144} h={30} r={5} fill="#0B1220" />
+      {Array.from({length: 20}).map((_, i) => {
+        const h = 4 + ((noise2D("wv", (i + f * 0.4) * 0.35, 0) + 1) / 2) * 18;
+        return <Rc key={i} x={34 + i * 6.6} y={55 - h / 2} w={4} h={h} r={2} fill={i < 10 ? color : "#475569"} />;
+      })}
+      <Rc x={99} y={43} w={2} h={24} fill="#FFFFFF" />
+      <Jog x={98} y={118} r={40} f={f} accent={accent} />
+      <Rc x={28} y={146} w={24} h={14} r={4} fill={accent} stroke={INK} sw={2} />
+      <Rc x={56} y={146} w={24} h={14} r={4} fill="#475569" stroke={INK} sw={2} />
+      <Rc x={156} y={84} w={6} h={56} r={3} fill={INK} />
+      <Rc x={151} y={104 + noise2D("tp", f * 0.015, 0) * 14} w={16} h={9} r={2} fill={SILVER} stroke={INK} sw={2} />
+    </Stage>
+  );
+};
+export const Headphone: React.FC<PP> = ({size, color = "#E11D48", accent = "#F59E0B", delay}) => {
+  const f = useCurrentFrame();
+  const nod = Math.sin(f * 0.3) * 3;
+  const band = "M42 118 C42 28 158 28 158 118";
+  return (
+    <Stage size={size} delay={delay}>
+      <g transform={`translate(0 ${nod})`}>
+        <Pth d={band} stroke={INK} sw={20} />
+        <Pth d={band} stroke={color} sw={12} />
+        <Rc x={28} y={96} w={36} h={64} r={16} fill={color} stroke={INK} sw={4} />
+        <Rc x={136} y={96} w={36} h={64} r={16} fill={color} stroke={INK} sw={4} />
+        <Rc x={56} y={106} w={10} h={44} r={5} fill={accent} />
+        <Rc x={134} y={106} w={10} h={44} r={5} fill={accent} />
+        {[0, 1, 2].map((k) => {
+          const ph = (f * 0.03 + k * 0.33) % 1;
+          return (
+            <g key={k}>
+              <Pth d={`M ${22 - ph * 14} 112 Q ${10 - ph * 14} 128 ${22 - ph * 14} 144`} stroke={accent} sw={4} op={1 - ph} />
+              <Pth d={`M ${178 + ph * 14} 112 Q ${190 + ph * 14} 128 ${178 + ph * 14} 144`} stroke={accent} sw={4} op={1 - ph} />
+            </g>
+          );
+        })}
+      </g>
+    </Stage>
+  );
+};
+export const Mixer: React.FC<PP> = ({size, color = "#0EA5E9", accent = "#F59E0B", delay}) => {
+  const f = useCurrentFrame();
+  const xs = [56, 86, 116, 146];
+  return (
+    <Stage size={size} delay={delay}>
+      <Rc x={30} y={14} w={140} h={172} r={12} fill="#1E293B" stroke={INK} sw={4} />
+      {xs.map((cx, i) => {
+        const lvl = Math.round(((noise2D("lv" + i, f * 0.12, 0) + 1) / 2) * 4);
+        const fy = 118 + noise2D("fd" + i, f * 0.03, 1) * 18;
+        const ang = noise2D("kn" + i, f * 0.02, 2) * 120;
+        return (
+          <g key={i}>
+            <g transform={`rotate(${ang} ${cx} 38)`}>
+              <Ci x={cx} y={38} r={9} fill={SILVER} stroke={INK} sw={2} />
+              <Rc x={cx - 1.5} y={30} w={3} h={8} fill={i % 2 ? accent : color} />
+            </g>
+            <Led x={cx} y={56} n={4} lvl={lvl} />
+            <Rc x={cx - 3} y={96} w={6} h={56} r={3} fill={INK} />
+            <Rc x={cx - 9} y={fy} w={18} h={10} r={2} fill={SILVER} stroke={INK} sw={2} />
+          </g>
+        );
+      })}
+      <Rc x={58} y={166} w={84} h={6} r={3} fill={INK} />
+      <Rc x={91 + Math.sin(f * 0.05) * 28} y={161} w={18} h={16} r={3} fill={accent} stroke={INK} sw={2} />
+    </Stage>
+  );
+};
+export const DJController: React.FC<PP> = ({size, color = "#0EA5E9", accent = "#E11D48", delay}) => {
+  const f = useCurrentFrame();
+  const pad = (x0: number, k: number) =>
+    [0, 1, 2, 3].map((i) => (
+      <Rc key={`${x0}${i}`} x={x0 + i * 14} y={144} w={11} h={8} r={2} fill={noise2D(`p${k}${i}`, f * 0.06, 0) > 0 ? (i % 2 ? color : accent) : "#334155"} />
+    ));
+  return (
+    <Stage size={size} delay={delay}>
+      <Rc x={6} y={48} w={188} h={114} r={12} fill="#111827" stroke={INK} sw={4} />
+      <Jog x={50} y={98} r={30} f={f} accent={accent} dir={1} />
+      <Jog x={150} y={98} r={30} f={f} accent={color} dir={-1} />
+      <Rc x={80} y={58} w={40} h={94} r={5} fill="#1E293B" />
+      <Ci x={91} y={70} r={5} fill={SILVER} />
+      <Ci x={109} y={70} r={5} fill={SILVER} />
+      <Rc x={89} y={82} w={4} h={40} r={2} fill={INK} />
+      <Rc x={107} y={82} w={4} h={40} r={2} fill={INK} />
+      <Rc x={86} y={96 + noise2D("c1", f * 0.03, 0) * 14} w={10} h={7} r={2} fill={accent} />
+      <Rc x={104} y={96 + noise2D("c2", f * 0.03, 1) * 14} w={10} h={7} r={2} fill={color} />
+      <Rc x={88} y={132} w={24} h={4} r={2} fill={INK} />
+      <Rc x={94 + Math.sin(f * 0.06) * 8} y={129} w={10} h={10} r={2} fill={SILVER} stroke={INK} sw={2} />
+      {pad(22, 0)}
+      {pad(122, 1)}
+    </Stage>
+  );
+};
+export const Speaker: React.FC<PP> = ({size, color = "#475569", accent = "#E11D48", delay}) => {
+  const f = useCurrentFrame();
+  const beat = Math.max(0, Math.sin(f * 0.35));
+  return (
+    <Stage size={size} delay={delay}>
+      <Rc x={46} y={14} w={108} h={172} r={14} fill="#1E293B" stroke={INK} sw={4} />
+      <Ci x={100} y={52} r={15 + beat * 1.5} fill={color} stroke={INK} sw={3} />
+      <Ci x={100} y={52} r={6} fill={INK} />
+      <Ci x={100} y={122} r={42 + beat * 3} fill={color} stroke={INK} sw={4} />
+      <Ci x={100} y={122} r={28 + beat * 2} fill="#334155" stroke={INK} sw={3} />
+      <Ci x={100} y={122} r={12} fill={accent} stroke={INK} sw={3} />
+      <Ci x={62} y={28} r={3} fill={accent} />
+    </Stage>
+  );
+};
+export const Equalizer: React.FC<PP> = ({size, color = "#22C55E", accent = "#EF4444", delay}) => {
+  const f = useCurrentFrame();
+  return (
+    <Stage size={size} delay={delay} float={0}>
+      <Rc x={10} y={170} w={180} h={6} r={3} fill={INK} />
+      {Array.from({length: 8}).map((_, i) => {
+        const v = (noise2D("eq" + i, f * 0.08, 0) + 1) / 2;
+        const h = 14 + v * 130;
+        return <Rc key={i} x={14 + i * 22} y={168 - h} w={16} h={h} r={5} fill={v > 0.8 ? accent : v > 0.5 ? "#FACC15" : color} stroke={INK} sw={3} />;
+      })}
+    </Stage>
+  );
+};
+
 /* ---------------- REGISTRY, SCENERY, HELPER ---------------- */
 export const PROP_REGISTRY = {
   building: Building, skyscraper: Skyscraper, house: House, mountain: Mountain,
@@ -455,6 +648,7 @@ export const PROP_REGISTRY = {
   tree: Tree, sun: Sun, cloud: Cloud, wave: Wave,
   gear: Gear, coin: Coin, barchart: BarChart, phone: Phone, laptop: Laptop, bulb: Bulb, trophy: Trophy,
   book: Book, clock: Clock, pin: Pin, heart: HeartProp, coffee: Coffee, ball: Ball,
+  djcontroller: DJController, deck: Deck, turntable: Turntable, vinyl: Vinyl, headphone: Headphone, mixer: Mixer, speaker: Speaker, equalizer: Equalizer,
 } as const;
 export type PropName = keyof typeof PROP_REGISTRY;
 export const PROP_NAMES = Object.keys(PROP_REGISTRY) as PropName[];
@@ -508,10 +702,18 @@ export const KEYWORD_PROPS: Record<string, PropName> = {
   buku: "book", belajar: "book", study: "book", book: "book", waktu: "clock", jam: "clock", time: "clock", deadline: "clock",
   lokasi: "pin", alamat: "pin", tempat: "pin", location: "pin", travel: "pin", cinta: "heart", suka: "heart", sehat: "heart", love: "heart",
   kopi: "coffee", coffee: "coffee", minum: "coffee", cafe: "coffee", bola: "ball", olahraga: "ball", sport: "ball", main: "ball",
+  dj: "djcontroller", controller: "djcontroller", deck: "deck", cdj: "deck", turntable: "turntable", scratch: "turntable", piringan: "vinyl", vinyl: "vinyl", lagu: "vinyl",
+  headphone: "headphone", headset: "headphone", mixer: "mixer", fader: "mixer", crossfader: "mixer", speaker: "speaker", bass: "speaker", audio: "speaker",
+  equalizer: "equalizer", beat: "equalizer", bpm: "equalizer", musik: "equalizer", music: "equalizer", suara: "equalizer",
 };
+/** Cocok per KATA utuh (kata >= 5 huruf juga cocok awalan, mis. "mobilnya"); urutan hasil mengikuti urutan kemunculan di teks. */
 export const pickProps = (text: string, max = 3): PropName[] => {
-  const t = text.toLowerCase();
+  const keys = Object.keys(KEYWORD_PROPS);
   const out: PropName[] = [];
-  for (const [k, v] of Object.entries(KEYWORD_PROPS)) if (t.includes(k) && !out.includes(v)) out.push(v);
+  for (const w of text.toLowerCase().split(/[^a-z0-9]+/)) {
+    if (!w) continue;
+    const k = KEYWORD_PROPS[w] ? w : keys.find((x) => x.length >= 5 && w.startsWith(x));
+    if (k && !out.includes(KEYWORD_PROPS[k])) out.push(KEYWORD_PROPS[k]);
+  }
   return out.slice(0, max);
 };
